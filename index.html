@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Спортзал</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- === TRAIN PAGE === -->
+  <div class="page active" id="page-train">
+    <div class="page-title">Тренування</div>
+
+    <!-- Date + Split (compact one-liner) -->
+    <div class="card split-picker-card mb-12">
+      <div class="train-header-row">
+        <input type="date" class="input input-sm" id="workout-date">
+        <select class="select input-sm" id="workout-split-select">
+          <option value="">— Спліт —</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Split days -->
+    <div class="split-section" id="split-days-section">
+      <div class="split-header">
+        <span class="split-name" id="split-name-label">Обери спліт</span>
+        <button class="btn btn-sm btn-ghost" id="btn-edit-splits">Редагувати спліти</button>
+      </div>
+      <div class="split-days" id="split-days"></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="workout-progress" id="workout-progress">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">0 з 0</div>
+    </div>
+
+    <!-- Exercises -->
+    <div id="train-exercises"></div>
+
+    <!-- Actions -->
+    <button class="btn btn-outline btn-block mt-16" id="btn-add-exercise">+ Додати вправу</button>
+    <div class="finish-spacer"></div>
+  </div>
+
+  <!-- Floating finish button -->
+  <button class="btn btn-primary finish-fab" id="btn-finish-workout">
+    <span class="finish-fab-icon">✓</span>
+    <span class="finish-fab-label">Завершити</span>
+  </button>
+
+  <!-- === SPLITS PAGE === -->
+  <div class="page" id="page-splits">
+    <div class="page-title">Спліти</div>
+    <div class="section-subtitle">Створи свої спліти та додай вправи на кожен день. Під час тренування вправи підтягуватимуться автоматично.</div>
+
+    <div id="splits-list"></div>
+    <button class="btn btn-primary btn-block mt-16" id="btn-create-split">+ Новий спліт</button>
+  </div>
+
+  <!-- === PROGRESS PAGE === -->
+  <div class="page" id="page-progress">
+    <div class="page-title">Прогрес</div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Вправа</span>
+      </div>
+      <select class="select" id="progress-exercise-select">
+        <option value="">— Оберіть вправу —</option>
+      </select>
+      <div id="exercise-chart-container" class="hidden" style="margin-top:14px;">
+        <div class="metric-toggle">
+          <button class="metric-toggle-btn active" data-metric="weight" onclick="App.switchExerciseMetric('weight')">Макс. вага</button>
+          <button class="metric-toggle-btn" data-metric="rm" onclick="App.switchExerciseMetric('rm')">1RM</button>
+        </div>
+        <canvas id="exercise-chart"></canvas>
+      </div>
+      <div id="exercise-pr-section" class="mt-12"></div>
+    </div>
+
+    <div class="section-title">Вага тіла</div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Вага, кг</label>
+          <input type="number" class="input" id="body-weight-input" placeholder="70.5" step="0.1">
+        </div>
+        <div class="form-col">
+          <label>Дата</label>
+          <input type="date" class="input" id="body-weight-date">
+        </div>
+        <div class="form-col" style="flex:0; display:flex; align-items:flex-end;">
+          <button class="btn btn-primary" id="btn-add-body-weight">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <canvas id="body-weight-chart"></canvas>
+      <div id="body-weight-hint" class="chart-empty-hint hidden"></div>
+    </div>
+  </div>
+
+  <!-- === ARCHIVE PAGE === -->
+  <div class="page" id="page-archive">
+    <div class="page-title">Архів</div>
+
+    <div class="archive-summary" id="archive-summary"></div>
+
+    <div class="section-title">Активність</div>
+    <div id="heatmap-container"></div>
+
+    <div class="form-row">
+      <div class="form-col">
+        <select class="select" id="archive-filter">
+          <option value="">Усі спліти</option>
+        </select>
+      </div>
+      <div class="form-col">
+        <input type="text" class="input" id="archive-search" placeholder="Пошук по вправі...">
+      </div>
+    </div>
+
+    <div class="archive-list" id="archive-list"></div>
+  </div>
+
+  <!-- === GUIDE PAGE === -->
+  <div class="page" id="page-guide">
+    <div class="page-title">Гід по вправах</div>
+
+    <div class="search-box">
+      <input type="text" class="input" id="guide-search" placeholder="Пошук вправи...">
+    </div>
+
+    <div class="muscle-filter" id="guide-muscle-filter"></div>
+    <div id="guide-exercises"></div>
+
+    <button class="btn btn-outline btn-block mt-16" id="btn-add-custom-exercise">+ Додати свою вправу</button>
+  </div>
+
+  <!-- === DATA PAGE === -->
+  <div class="page" id="page-data">
+    <div class="page-title">Дані</div>
+
+    <div class="card">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Таймер відпочинку</div>
+          <div class="settings-desc">Звук та вібрація між підходами</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="setting-timer-enabled">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Одиниці виміру</div>
+          <div class="settings-desc">Вага в тренуваннях</div>
+        </div>
+        <select class="select" id="setting-units" style="width: auto;">
+          <option value="kg">кг</option>
+          <option value="lbs">lbs</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">Бекап</div>
+    <div class="card">
+      <button class="btn btn-block mb-12" id="btn-export-json">Експорт JSON</button>
+      <button class="btn btn-block mb-12" id="btn-export-csv">Експорт CSV</button>
+    </div>
+
+    <div class="card">
+      <input type="file" id="import-file" accept=".json,.csv" style="display:none">
+      <button class="btn btn-block btn-outline" id="btn-import">Імпорт з файлу</button>
+      <div id="import-result" class="mt-8 text-center" style="font-size:0.8rem; color:var(--text-secondary);"></div>
+    </div>
+
+    <div class="section-title" style="color: var(--danger);">Небезпечна зона</div>
+    <div class="card">
+      <button class="btn btn-danger btn-block" id="btn-clear-all">Видалити всі дані</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- === TIMER BAR === -->
+<div class="timer-bar" id="timer-bar">
+  <div class="timer-ring" id="timer-ring">
+    <svg viewBox="0 0 40 40" class="timer-ring-svg">
+      <circle cx="20" cy="20" r="17" class="timer-ring-track"></circle>
+      <circle cx="20" cy="20" r="17" class="timer-ring-fill" id="timer-progress-ring"></circle>
+    </svg>
+    <span class="timer-display" id="timer-display">0:00</span>
+  </div>
+  <div class="timer-info">
+    <div class="timer-label">Відпочинок</div>
+    <div class="timer-hint">Наступний підхід через</div>
+  </div>
+  <div class="timer-controls">
+    <button class="icon-btn" onclick="App.adjustRestTimer(-30)" title="-30с">−30</button>
+    <button class="icon-btn" onclick="App.adjustRestTimer(30)" title="+30с">+30</button>
+    <button class="icon-btn" id="timer-pause" title="Пауза">⏸</button>
+    <button class="icon-btn danger" id="timer-stop" title="Зупинити">✕</button>
+  </div>
+</div>
+
+<!-- === BOTTOM NAV === -->
+<nav class="bottom-nav">
+  <div class="nav-item active" data-page="train">
+    <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M6.5 9v6M17.5 9v6"/></svg></div>
+    <div class="nav-label">Тренування</div>
+  </div>
+  <div class="nav-item" data-page="splits">
+    <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg></div>
+    <div class="nav-label">Спліти</div>
+  </div>
+  <div class="nav-item" data-page="progress">
+    <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg></div>
+    <div class="nav-label">Прогрес</div>
+  </div>
+  <div class="nav-item" data-page="archive">
+    <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg></div>
+    <div class="nav-label">Архів</div>
+  </div>
+  <div class="nav-item" data-page="guide">
+    <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></div>
+    <div class="nav-label">Гід</div>
+  </div>
+</nav>
+
+<!-- === MODAL === -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- === SCRIPTS === -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(e => console.log('SW:', e));
+    });
+  }
+</script>
+</body>
+</html>
